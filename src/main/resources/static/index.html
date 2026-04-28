@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园快递代收管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>校园快递代收管理系统</h1>
+            <p class="subtitle">Campus Express Collection Management System</p>
+        </header>
+
+        <nav>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-item active">
+                    <span class="nav-icon">🏠</span>
+                    <span>首页</span>
+                </a>
+                <a href="express-inbound.html" class="nav-item">
+                    <span class="nav-icon">📦</span>
+                    <span>快递入库</span>
+                </a>
+                <a href="express-pickup.html" class="nav-item">
+                    <span class="nav-icon">✅</span>
+                    <span>取件验证</span>
+                </a>
+                <a href="express-query.html" class="nav-item">
+                    <span class="nav-icon">🔍</span>
+                    <span>快递查询</span>
+                </a>
+                <a href="express-manage.html" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span>快递管理</span>
+                </a>
+                <a href="courier-manage.html" class="nav-item">
+                    <span class="nav-icon">🚚</span>
+                    <span>快递员管理</span>
+                </a>
+                <a href="student-manage.html" class="nav-item">
+                    <span class="nav-icon">👨‍🎓</span>
+                    <span>学生管理</span>
+                </a>
+                <a href="overdue.html" class="nav-item">
+                    <span class="nav-icon">⏰</span>
+                    <span>逾期提醒</span>
+                </a>
+            </div>
+        </nav>
+
+        <main>
+            <section class="stats-section">
+                <h2>系统统计</h2>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📦</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="totalExpress">0</div>
+                            <div class="stat-label">快递总数</div>
+                        </div>
+                    </div>
+                    <div class="stat-card pending">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="pendingCount">0</div>
+                            <div class="stat-label">待取件</div>
+                        </div>
+                    </div>
+                    <div class="stat-card picked">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="pickedCount">0</div>
+                            <div class="stat-label">已取件</div>
+                        </div>
+                    </div>
+                    <div class="stat-card today">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="todayInbound">0</div>
+                            <div class="stat-label">今日入库</div>
+                        </div>
+                    </div>
+                    <div class="stat-card outbound">
+                        <div class="stat-icon">🚛</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="todayOutbound">0</div>
+                            <div class="stat-label">今日出库</div>
+                        </div>
+                    </div>
+                    <div class="stat-card overdue">
+                        <div class="stat-icon">⚠️</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="overdueCount">0</div>
+                            <div class="stat-label">逾期件</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="quick-actions">
+                <h2>快捷操作</h2>
+                <div class="action-grid">
+                    <a href="express-inbound.html" class="action-card">
+                        <div class="action-icon">📥</div>
+                        <div class="action-title">快递入库</div>
+                        <div class="action-desc">登记新到的快递信息</div>
+                    </a>
+                    <a href="express-pickup.html" class="action-card">
+                        <div class="action-icon">🎯</div>
+                        <div class="action-title">取件验证</div>
+                        <div class="action-desc">验证取件码，完成取件</div>
+                    </a>
+                    <a href="express-query.html" class="action-card">
+                        <div class="action-icon">🔎</div>
+                        <div class="action-title">快递查询</div>
+                        <div class="action-desc">模糊查询快递信息</div>
+                    </a>
+                    <a href="overdue.html" class="action-card">
+                        <div class="action-icon">⏱️</div>
+                        <div class="action-title">逾期提醒</div>
+                        <div class="action-desc">查看超时滞留件</div>
+                    </a>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>校园快递代收管理系统 &copy; 2024 | 适用于课程设计与实训</p>
+        </footer>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStatistics();
+        });
+
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/api/express/statistics');
+                const result = await response.json();
+                if (result.code === 200) {
+                    const data = result.data;
+                    document.getElementById('totalExpress').textContent = data.totalExpress || 0;
+                    document.getElementById('pendingCount').textContent = data.pendingCount || 0;
+                    document.getElementById('pickedCount').textContent = data.pickedCount || 0;
+                    document.getElementById('todayInbound').textContent = data.todayInbound || 0;
+                    document.getElementById('todayOutbound').textContent = data.todayOutbound || 0;
+                    document.getElementById('overdueCount').textContent = data.overdueCount || 0;
+                }
+            } catch (error) {
+                console.error('加载统计数据失败:', error);
+            }
+        }
+    </script>
+</body>
+</html>

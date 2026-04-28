@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>取件验证 - 校园快递代收管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>校园快递代收管理系统</h1>
+            <p class="subtitle">Campus Express Collection Management System</p>
+        </header>
+
+        <nav>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">🏠</span>
+                    <span>首页</span>
+                </a>
+                <a href="express-inbound.html" class="nav-item">
+                    <span class="nav-icon">📦</span>
+                    <span>快递入库</span>
+                </a>
+                <a href="express-pickup.html" class="nav-item active">
+                    <span class="nav-icon">✅</span>
+                    <span>取件验证</span>
+                </a>
+                <a href="express-query.html" class="nav-item">
+                    <span class="nav-icon">🔍</span>
+                    <span>快递查询</span>
+                </a>
+                <a href="express-manage.html" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span>快递管理</span>
+                </a>
+                <a href="courier-manage.html" class="nav-item">
+                    <span class="nav-icon">🚚</span>
+                    <span>快递员管理</span>
+                </a>
+                <a href="student-manage.html" class="nav-item">
+                    <span class="nav-icon">👨‍🎓</span>
+                    <span>学生管理</span>
+                </a>
+                <a href="overdue.html" class="nav-item">
+                    <span class="nav-icon">⏰</span>
+                    <span>逾期提醒</span>
+                </a>
+            </div>
+        </nav>
+
+        <main>
+            <section class="form-section">
+                <h2>取件验证</h2>
+                <form id="pickupForm">
+                    <div class="form-group">
+                        <label class="form-label">快递单号 *</label>
+                        <input type="text" class="form-input" id="expressNo" name="expressNo" placeholder="请输入快递单号" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">取件码 *</label>
+                        <input type="text" class="form-input" id="pickupCode" name="pickupCode" placeholder="请输入6位取件码" maxlength="6" required>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-warning" id="verifyBtn">验证信息</button>
+                        <button type="button" class="btn btn-success" id="pickupBtn" disabled>确认取件</button>
+                        <button type="reset" class="btn btn-secondary">重置</button>
+                    </div>
+                </form>
+            </section>
+
+            <section id="verifySection" class="hidden">
+                <h2>快递信息确认</h2>
+                <div class="alert alert-info" id="verifyAlert">
+                    请确认以下快递信息是否正确
+                </div>
+                <div class="result-card">
+                    <div class="result-info" id="expressInfo">
+                    </div>
+                </div>
+            </section>
+
+            <section id="resultSection" class="hidden">
+                <h2>取件结果</h2>
+                <div class="alert alert-success">
+                    取件成功！快递已出库。
+                </div>
+                <div class="result-card">
+                    <h3>出库信息</h3>
+                    <div class="result-info" id="resultInfo">
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-primary" onclick="resetForm()">继续取件</button>
+                    <a href="index.html" class="btn btn-secondary">返回首页</a>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>校园快递代收管理系统 &copy; 2024 | 适用于课程设计与实训</p>
+        </footer>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script>
+        let currentExpress = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEvents();
+        });
+
+        function setupEvents() {
+            document.getElementById('verifyBtn').addEventListener('click', verifyExpress);
+            document.getElementById('pickupBtn').addEventListener('click', confirmPickup);
+        }
+
+        async function verifyExpress() {
+            const expressNo = document.getElementById('expressNo').value.trim();
+            const pickupCode = document.getElementById('pickupCode').value.trim();
+
+            if (!expressNo) {
+                showError('请输入快递单号');
+                return;
+            }
+            if (!pickupCode) {
+                showError('请输入取件码');
+                return;
+            }
+
+            const verifyBtn = document.getElementById('verifyBtn');
+            showLoading(verifyBtn);
+
+            try {
+                const result = await apiRequest('/express/verify', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        expressNo: expressNo,
+                        pickupCode: pickupCode
+                    })
+                });
+
+                hideLoading(verifyBtn);
+
+                if (result.code === 200) {
+                    currentExpress = result.data;
+                    displayVerifyInfo(result.data);
+                    document.getElementById('pickupBtn').disabled = false;
+                    document.getElementById('verifySection').classList.remove('hidden');
+                    document.getElementById('resultSection').classList.add('hidden');
+                    showSuccess('验证成功，请确认信息');
+                } else {
+                    showError(result.message || '验证失败');
+                    document.getElementById('verifySection').classList.add('hidden');
+                    document.getElementById('pickupBtn').disabled = true;
+                }
+            } catch (error) {
+                hideLoading(verifyBtn);
+                showError('验证失败: ' + error.message);
+            }
+        }
+
+        function displayVerifyInfo(express) {
+            const expressInfo = document.getElementById('expressInfo');
+            let statusHtml = '';
+            
+            if (express.status === '待取件') {
+                statusHtml = '<span class="status-badge pending">待取件</span>';
+            } else if (express.status === '已取件') {
+                statusHtml = '<span class="status-badge picked">已取件</span>';
+            } else {
+                statusHtml = express.status || '-';
+            }
+
+            expressInfo.innerHTML = `
+                <div class="result-item">
+                    <span class="label">快递单号</span>
+                    <span class="value">${express.expressNo || '-'}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">快递公司</span>
+                    <span class="value">${express.expressCompany || '-'}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">收件人</span>
+                    <span class="value">${express.receiverName || '-'}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">收件人电话</span>
+                    <span class="value">${express.receiverPhone || '-'}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">柜子编号</span>
+                    <span class="value">${express.cabinetNo || '-'}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">状态</span>
+                    <span class="value">${statusHtml}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">入库时间</span>
+                    <span class="value">${formatDateTime(express.inboundTime)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">重量</span>
+                    <span class="value">${express.weight ? express.weight + ' kg' : '-'}</span>
+                </div>
+            `;
+
+            const verifyAlert = document.getElementById('verifyAlert');
+            if (express.status === '已取件') {
+                verifyAlert.className = 'alert alert-warning';
+                verifyAlert.textContent = '该快递已被取走！';
+            } else if (express.status === '待取件') {
+                verifyAlert.className = 'alert alert-success';
+                verifyAlert.textContent = '快递信息验证通过，请确认后点击"确认取件"';
+            }
+        }
+
+        async function confirmPickup() {
+            if (!currentExpress) {
+                showError('请先验证快递信息');
+                return;
+            }
+
+            const confirmed = await confirmAction('确认要完成取件吗？');
+            if (!confirmed) return;
+
+            const pickupBtn = document.getElementById('pickupBtn');
+            showLoading(pickupBtn);
+
+            try {
+                const result = await apiRequest('/express/outbound', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        expressNo: currentExpress.expressNo,
+                        pickupCode: document.getElementById('pickupCode').value.trim()
+                    })
+                });
+
+                hideLoading(pickupBtn);
+
+                if (result.code === 200) {
+                    showSuccess('取件成功！');
+                    displayPickupResult(result.data);
+                    document.getElementById('verifySection').classList.add('hidden');
+                    document.getElementById('resultSection').classList.remove('hidden');
+                    document.getElementById('pickupBtn').disabled = true;
+                    currentExpress = null;
+                } else {
+                    showError(result.message || '取件失败');
+                }
+            } catch (error) {
+                hideLoading(pickupBtn);
+                showError('取件失败: ' + error.message);
+            }
+        }
+
+        function displayPickupResult(express) {
+            const resultInfo = document.getElementById('resultInfo');
+            resultInfo.innerHTML = `
+                <div class="result-item">
+                    <span class="label">快递单号</span>
+                    <span class="value">${express.expressNo || '-'}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">收件人</span>
+                    <span class="value">${express.receiverName || '-'}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">出库时间</span>
+                    <span class="value">${formatDateTime(express.outboundTime)}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">状态</span>
+                    <span class="value"><span class="status-badge picked">已取件</span></span>
+                </div>
+            `;
+        }
+
+        function resetForm() {
+            document.getElementById('pickupForm').reset();
+            document.getElementById('verifySection').classList.add('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('pickupBtn').disabled = true;
+            document.getElementById('expressNo').focus();
+            currentExpress = null;
+        }
+    </script>
+</body>
+</html>

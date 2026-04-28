@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生管理 - 校园快递代收管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>校园快递代收管理系统</h1>
+            <p class="subtitle">Campus Express Collection Management System</p>
+        </header>
+
+        <nav>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">🏠</span>
+                    <span>首页</span>
+                </a>
+                <a href="express-inbound.html" class="nav-item">
+                    <span class="nav-icon">📦</span>
+                    <span>快递入库</span>
+                </a>
+                <a href="express-pickup.html" class="nav-item">
+                    <span class="nav-icon">✅</span>
+                    <span>取件验证</span>
+                </a>
+                <a href="express-query.html" class="nav-item">
+                    <span class="nav-icon">🔍</span>
+                    <span>快递查询</span>
+                </a>
+                <a href="express-manage.html" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span>快递管理</span>
+                </a>
+                <a href="courier-manage.html" class="nav-item">
+                    <span class="nav-icon">🚚</span>
+                    <span>快递员管理</span>
+                </a>
+                <a href="student-manage.html" class="nav-item active">
+                    <span class="nav-icon">👨‍🎓</span>
+                    <span>学生管理</span>
+                </a>
+                <a href="overdue.html" class="nav-item">
+                    <span class="nav-icon">⏰</span>
+                    <span>逾期提醒</span>
+                </a>
+            </div>
+        </nav>
+
+        <main>
+            <section>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="margin: 0;">学生列表</h2>
+                    <button type="button" class="btn btn-primary" onclick="openAddModal()">+ 添加学生</button>
+                </div>
+                <div class="search-box">
+                    <input type="text" class="form-input" id="searchKeyword" placeholder="搜索姓名、学号、电话...">
+                    <button type="button" class="btn btn-primary" id="searchBtn">搜索</button>
+                    <button type="button" class="btn btn-secondary" id="refreshBtn">刷新</button>
+                </div>
+            </section>
+
+            <section>
+                <div class="table-responsive">
+                    <table class="data-table" id="studentTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>学号</th>
+                                <th>姓名</th>
+                                <th>电话</th>
+                                <th>宿舍</th>
+                                <th>专业</th>
+                                <th>年级</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentBody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <div class="modal" id="editModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modalTitle">添加学生</h3>
+                    <span class="modal-close" onclick="closeModal()">&times;</span>
+                </div>
+                <form id="editForm">
+                    <input type="hidden" id="editId">
+                    <div class="form-group">
+                        <label class="form-label">学号 *</label>
+                        <input type="text" class="form-input" id="studentNo" placeholder="请输入学号" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">姓名 *</label>
+                        <input type="text" class="form-input" id="name" placeholder="请输入姓名" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">电话 *</label>
+                        <input type="tel" class="form-input" id="phone" placeholder="请输入联系电话" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">宿舍</label>
+                        <input type="text" class="form-input" id="dormitory" placeholder="请输入宿舍号">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">专业</label>
+                        <input type="text" class="form-input" id="major" placeholder="请输入专业">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">年级</label>
+                        <select class="form-select" id="grade">
+                            <option value="">请选择</option>
+                            <option value="2024级">2024级</option>
+                            <option value="2023级">2023级</option>
+                            <option value="2022级">2022级</option>
+                            <option value="2021级">2021级</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">状态</label>
+                        <select class="form-select" id="status">
+                            <option value="正常">正常</option>
+                            <option value="禁用">禁用</option>
+                        </select>
+                    </div>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-primary" onclick="saveStudent()">保存</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <footer>
+            <p>校园快递代收管理系统 &copy; 2024 | 适用于课程设计与实训</p>
+        </footer>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStudentList();
+            setupEvents();
+        });
+
+        function setupEvents() {
+            document.getElementById('searchBtn').addEventListener('click', searchStudent);
+            document.getElementById('refreshBtn').addEventListener('click', loadStudentList);
+            document.getElementById('searchKeyword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchStudent();
+                }
+            });
+        }
+
+        async function loadStudentList() {
+            try {
+                const result = await apiRequest('/student/list');
+                if (result.code === 200) {
+                    displayStudentList(result.data || []);
+                } else {
+                    showError(result.message || '加载失败');
+                }
+            } catch (error) {
+                showError('加载失败: ' + error.message);
+            }
+        }
+
+        function displayStudentList(studentList) {
+            const tbody = document.getElementById('studentBody');
+            
+            if (!studentList || studentList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <div class="icon">👨‍🎓</div>
+                                <div class="text">暂无学生数据</div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = studentList.map(student => `
+                <tr>
+                    <td>${student.id || '-'}</td>
+                    <td>${student.studentNo || '-'}</td>
+                    <td>${student.name || '-'}</td>
+                    <td>${student.phone || '-'}</td>
+                    <td>${student.dormitory || '-'}</td>
+                    <td>${student.major || '-'}</td>
+                    <td>${student.grade || '-'}</td>
+                    <td>${getStatusBadge(student.status)}</td>
+                    <td>
+                        <button class="btn btn-warning" style="padding: 5px 10px; font-size: 12px;" onclick="editStudent(${student.id})">编辑</button>
+                        <button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;" onclick="deleteStudent(${student.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function searchStudent() {
+            const keyword = document.getElementById('searchKeyword').value.trim();
+            
+            if (!keyword) {
+                loadStudentList();
+                return;
+            }
+
+            try {
+                const result = await apiRequest(`/student/search?keyword=${encodeURIComponent(keyword)}`);
+                if (result.code === 200) {
+                    displayStudentList(result.data || []);
+                    showInfo(`找到 ${(result.data || []).length} 条记录`);
+                } else {
+                    showError(result.message || '搜索失败');
+                }
+            } catch (error) {
+                showError('搜索失败: ' + error.message);
+            }
+        }
+
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = '添加学生';
+            document.getElementById('editId').value = '';
+            document.getElementById('editForm').reset();
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        async function editStudent(id) {
+            try {
+                const result = await apiRequest(`/student/find/${id}`);
+                if (result.code === 200) {
+                    document.getElementById('modalTitle').textContent = '编辑学生';
+                    const student = result.data;
+                    document.getElementById('editId').value = student.id;
+                    document.getElementById('studentNo').value = student.studentNo || '';
+                    document.getElementById('name').value = student.name || '';
+                    document.getElementById('phone').value = student.phone || '';
+                    document.getElementById('dormitory').value = student.dormitory || '';
+                    document.getElementById('major').value = student.major || '';
+                    document.getElementById('grade').value = student.grade || '';
+                    document.getElementById('status').value = student.status || '正常';
+                    document.getElementById('editModal').classList.add('active');
+                } else {
+                    showError(result.message || '获取数据失败');
+                }
+            } catch (error) {
+                showError('获取数据失败: ' + error.message);
+            }
+        }
+
+        async function saveStudent() {
+            const id = document.getElementById('editId').value;
+            const data = {
+                studentNo: document.getElementById('studentNo').value.trim(),
+                name: document.getElementById('name').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                dormitory: document.getElementById('dormitory').value.trim(),
+                major: document.getElementById('major').value.trim(),
+                grade: document.getElementById('grade').value,
+                status: document.getElementById('status').value
+            };
+
+            if (!data.studentNo) {
+                showError('请输入学号');
+                return;
+            }
+            if (!data.name) {
+                showError('请输入姓名');
+                return;
+            }
+            if (!data.phone) {
+                showError('请输入联系电话');
+                return;
+            }
+
+            try {
+                let result;
+                if (id) {
+                    data.id = parseInt(id);
+                    result = await apiRequest('/student/update', {
+                        method: 'PUT',
+                        body: JSON.stringify(data)
+                    });
+                } else {
+                    result = await apiRequest('/student/save', {
+                        method: 'POST',
+                        body: JSON.stringify(data)
+                    });
+                }
+
+                if (result.code === 200) {
+                    showSuccess(id ? '更新成功' : '添加成功');
+                    closeModal();
+                    loadStudentList();
+                } else {
+                    showError(result.message || '保存失败');
+                }
+            } catch (error) {
+                showError('保存失败: ' + error.message);
+            }
+        }
+
+        async function deleteStudent(id) {
+            const confirmed = await confirmAction('确定要删除该学生吗？');
+            if (!confirmed) return;
+
+            try {
+                const result = await apiRequest(`/student/delete/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (result.code === 200) {
+                    showSuccess('删除成功');
+                    loadStudentList();
+                } else {
+                    showError(result.message || '删除失败');
+                }
+            } catch (error) {
+                showError('删除失败: ' + error.message);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+</body>
+</html>
