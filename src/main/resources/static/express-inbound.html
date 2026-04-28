@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快递入库 - 校园快递代收管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>校园快递代收管理系统</h1>
+            <p class="subtitle">Campus Express Collection Management System</p>
+        </header>
+
+        <nav>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">🏠</span>
+                    <span>首页</span>
+                </a>
+                <a href="express-inbound.html" class="nav-item active">
+                    <span class="nav-icon">📦</span>
+                    <span>快递入库</span>
+                </a>
+                <a href="express-pickup.html" class="nav-item">
+                    <span class="nav-icon">✅</span>
+                    <span>取件验证</span>
+                </a>
+                <a href="express-query.html" class="nav-item">
+                    <span class="nav-icon">🔍</span>
+                    <span>快递查询</span>
+                </a>
+                <a href="express-manage.html" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span>快递管理</span>
+                </a>
+                <a href="courier-manage.html" class="nav-item">
+                    <span class="nav-icon">🚚</span>
+                    <span>快递员管理</span>
+                </a>
+                <a href="student-manage.html" class="nav-item">
+                    <span class="nav-icon">👨‍🎓</span>
+                    <span>学生管理</span>
+                </a>
+                <a href="overdue.html" class="nav-item">
+                    <span class="nav-icon">⏰</span>
+                    <span>逾期提醒</span>
+                </a>
+            </div>
+        </nav>
+
+        <main>
+            <section class="form-section">
+                <h2>快递入库登记</h2>
+                <form id="inboundForm">
+                    <div class="form-group">
+                        <label class="form-label">快递单号 *</label>
+                        <input type="text" class="form-input" id="expressNo" name="expressNo" placeholder="请输入快递单号" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">快递公司 *</label>
+                        <select class="form-select" id="expressCompany" name="expressCompany" required>
+                            <option value="">请选择快递公司</option>
+                            <option value="顺丰速运">顺丰速运</option>
+                            <option value="中通快递">中通快递</option>
+                            <option value="圆通速递">圆通速递</option>
+                            <option value="申通快递">申通快递</option>
+                            <option value="韵达速递">韵达速递</option>
+                            <option value="百世快递">百世快递</option>
+                            <option value="邮政EMS">邮政EMS</option>
+                            <option value="京东物流">京东物流</option>
+                            <option value="极兔速递">极兔速递</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">发件人姓名</label>
+                        <input type="text" class="form-input" id="senderName" name="senderName" placeholder="请输入发件人姓名">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">发件人电话</label>
+                        <input type="tel" class="form-input" id="senderPhone" name="senderPhone" placeholder="请输入发件人电话">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">收件人姓名 *</label>
+                        <input type="text" class="form-input" id="receiverName" name="receiverName" placeholder="请输入收件人姓名" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">收件人电话 *</label>
+                        <input type="tel" class="form-input" id="receiverPhone" name="receiverPhone" placeholder="请输入收件人电话" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">收件人地址</label>
+                        <input type="text" class="form-input" id="receiverAddress" name="receiverAddress" placeholder="请输入收件人地址">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">快递员</label>
+                        <select class="form-select" id="courierId" name="courierId">
+                            <option value="">请选择快递员</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">快递类型</label>
+                        <select class="form-select" id="packageType" name="packageType">
+                            <option value="">请选择快递类型</option>
+                            <option value="文件">文件</option>
+                            <option value="包裹">包裹</option>
+                            <option value="大件">大件</option>
+                            <option value="生鲜">生鲜</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">重量(kg)</label>
+                        <input type="number" class="form-input" id="weight" name="weight" placeholder="请输入重量" step="0.1">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">柜子编号</label>
+                        <input type="text" class="form-input" id="cabinetNo" name="cabinetNo" placeholder="请输入柜子编号">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">备注</label>
+                        <textarea class="form-input" id="remarks" name="remarks" placeholder="请输入备注信息" rows="3"></textarea>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">确认入库</button>
+                        <button type="reset" class="btn btn-secondary">重置表单</button>
+                    </div>
+                </form>
+            </section>
+
+            <section id="resultSection" class="hidden">
+                <h2>入库结果</h2>
+                <div class="result-card">
+                    <h3>快递信息</h3>
+                    <div class="result-info" id="resultInfo">
+                    </div>
+                </div>
+                <div class="pickup-code-display" id="pickupCodeDisplay">
+                    <div class="label">取件码</div>
+                    <div class="code" id="generatedPickupCode">-</div>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-primary" onclick="resetAndContinue()">继续入库</button>
+                    <a href="index.html" class="btn btn-secondary">返回首页</a>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>校园快递代收管理系统 &copy; 2024 | 适用于课程设计与实训</p>
+        </footer>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCouriers();
+            setupForm();
+        });
+
+        async function loadCouriers() {
+            try {
+                const result = await apiRequest('/courier/list');
+                if (result.code === 200 && result.data) {
+                    const select = document.getElementById('courierId');
+                    result.data.forEach(courier => {
+                        const option = document.createElement('option');
+                        option.value = courier.id;
+                        option.textContent = `${courier.name} (${courier.expressCompany})`;
+                        option.dataset.name = courier.name;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('加载快递员失败:', error);
+            }
+        }
+
+        function setupForm() {
+            const form = document.getElementById('inboundForm');
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await submitInbound();
+            });
+        }
+
+        async function submitInbound() {
+            const submitBtn = document.getElementById('submitBtn');
+            showLoading(submitBtn);
+
+            try {
+                const courierSelect = document.getElementById('courierId');
+                const selectedOption = courierSelect.options[courierSelect.selectedIndex];
+                
+                const data = {
+                    expressNo: document.getElementById('expressNo').value.trim(),
+                    expressCompany: document.getElementById('expressCompany').value,
+                    senderName: document.getElementById('senderName').value.trim(),
+                    senderPhone: document.getElementById('senderPhone').value.trim(),
+                    receiverName: document.getElementById('receiverName').value.trim(),
+                    receiverPhone: document.getElementById('receiverPhone').value.trim(),
+                    receiverAddress: document.getElementById('receiverAddress').value.trim(),
+                    courierId: courierSelect.value ? parseInt(courierSelect.value) : null,
+                    courierName: selectedOption && selectedOption.dataset.name ? selectedOption.dataset.name : '',
+                    packageType: document.getElementById('packageType').value,
+                    weight: document.getElementById('weight').value ? parseFloat(document.getElementById('weight').value) : null,
+                    cabinetNo: document.getElementById('cabinetNo').value.trim(),
+                    remarks: document.getElementById('remarks').value.trim(),
+                    status: '待取件'
+                };
+
+                if (!data.expressNo) {
+                    showError('请输入快递单号');
+                    return;
+                }
+                if (!data.expressCompany) {
+                    showError('请选择快递公司');
+                    return;
+                }
+                if (!data.receiverName) {
+                    showError('请输入收件人姓名');
+                    return;
+                }
+                if (!data.receiverPhone) {
+                    showError('请输入收件人电话');
+                    return;
+                }
+
+                const result = await apiRequest('/express/inbound', {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+
+                hideLoading(submitBtn);
+
+                if (result.code === 200) {
+                    showSuccess('快递入库成功！');
+                    displayResult(result.data);
+                } else {
+                    showError(result.message || '入库失败');
+                }
+            } catch (error) {
+                hideLoading(submitBtn);
+                showError('入库失败: ' + error.message);
+            }
+        }
+
+        function displayResult(express) {
+            document.getElementById('inboundForm').parentElement.classList.add('hidden');
+            document.getElementById('resultSection').classList.remove('hidden');
+
+            const resultInfo = document.getElementById('resultInfo');
+            resultInfo.innerHTML = `
+                <div class="result-item">
+                    <span class="label">快递单号</span>
+                    <span class="value">${express.expressNo || '-'}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">快递公司</span>
+                    <span class="value">${express.expressCompany || '-'}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">收件人</span>
+                    <span class="value">${express.receiverName || '-'}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">收件人电话</span>
+                    <span class="value">${express.receiverPhone || '-'}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">柜子编号</span>
+                    <span class="value">${express.cabinetNo || '-'}</span>
+                </div>
+                <div class="result-item">
+                    <span class="label">入库时间</span>
+                    <span class="value">${formatDateTime(express.inboundTime)}</span>
+                </div>
+            `;
+
+            document.getElementById('generatedPickupCode').textContent = express.pickupCode || '-';
+        }
+
+        function resetAndContinue() {
+            document.getElementById('inboundForm').reset();
+            document.getElementById('inboundForm').parentElement.classList.remove('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('expressNo').focus();
+        }
+    </script>
+</body>
+</html>
