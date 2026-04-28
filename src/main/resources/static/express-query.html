@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快递查询 - 校园快递代收管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>校园快递代收管理系统</h1>
+            <p class="subtitle">Campus Express Collection Management System</p>
+        </header>
+
+        <nav>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">🏠</span>
+                    <span>首页</span>
+                </a>
+                <a href="express-inbound.html" class="nav-item">
+                    <span class="nav-icon">📦</span>
+                    <span>快递入库</span>
+                </a>
+                <a href="express-pickup.html" class="nav-item">
+                    <span class="nav-icon">✅</span>
+                    <span>取件验证</span>
+                </a>
+                <a href="express-query.html" class="nav-item active">
+                    <span class="nav-icon">🔍</span>
+                    <span>快递查询</span>
+                </a>
+                <a href="express-manage.html" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span>快递管理</span>
+                </a>
+                <a href="courier-manage.html" class="nav-item">
+                    <span class="nav-icon">🚚</span>
+                    <span>快递员管理</span>
+                </a>
+                <a href="student-manage.html" class="nav-item">
+                    <span class="nav-icon">👨‍🎓</span>
+                    <span>学生管理</span>
+                </a>
+                <a href="overdue.html" class="nav-item">
+                    <span class="nav-icon">⏰</span>
+                    <span>逾期提醒</span>
+                </a>
+            </div>
+        </nav>
+
+        <main>
+            <section>
+                <h2>快递模糊查询</h2>
+                <div class="search-box">
+                    <input type="text" class="form-input" id="searchKeyword" placeholder="输入快递单号、收件人姓名或电话进行模糊查询">
+                    <button type="button" class="btn btn-primary" id="searchBtn">查询</button>
+                    <button type="button" class="btn btn-secondary" id="resetBtn">重置</button>
+                </div>
+            </section>
+
+            <section>
+                <h2>查询结果</h2>
+                <div class="table-responsive">
+                    <table class="data-table" id="resultTable">
+                        <thead>
+                            <tr>
+                                <th>快递单号</th>
+                                <th>快递公司</th>
+                                <th>收件人</th>
+                                <th>收件人电话</th>
+                                <th>柜子编号</th>
+                                <th>取件码</th>
+                                <th>入库时间</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultBody">
+                            <tr>
+                                <td colspan="9">
+                                    <div class="empty-state">
+                                        <div class="icon">🔍</div>
+                                        <div class="text">请输入关键词进行查询</div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <div class="modal" id="detailModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>快递详情</h3>
+                    <span class="modal-close" onclick="closeModal()">&times;</span>
+                </div>
+                <div id="modalContent">
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>校园快递代收管理系统 &copy; 2024 | 适用于课程设计与实训</p>
+        </footer>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEvents();
+        });
+
+        function setupEvents() {
+            document.getElementById('searchBtn').addEventListener('click', searchExpress);
+            document.getElementById('resetBtn').addEventListener('click', resetSearch);
+            document.getElementById('searchKeyword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchExpress();
+                }
+            });
+        }
+
+        async function searchExpress() {
+            const keyword = document.getElementById('searchKeyword').value.trim();
+            
+            if (!keyword) {
+                showWarning('请输入查询关键词');
+                return;
+            }
+
+            const searchBtn = document.getElementById('searchBtn');
+            showLoading(searchBtn);
+
+            try {
+                const result = await apiRequest(`/express/search?keyword=${encodeURIComponent(keyword)}`);
+                
+                hideLoading(searchBtn);
+
+                if (result.code === 200) {
+                    displayResults(result.data);
+                } else {
+                    showError(result.message || '查询失败');
+                }
+            } catch (error) {
+                hideLoading(searchBtn);
+                showError('查询失败: ' + error.message);
+            }
+        }
+
+        function displayResults(expressList) {
+            const tbody = document.getElementById('resultBody');
+            
+            if (!expressList || expressList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <div class="icon">📭</div>
+                                <div class="text">未找到相关快递</div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = expressList.map(express => `
+                <tr>
+                    <td>${express.expressNo || '-'}</td>
+                    <td>${express.expressCompany || '-'}</td>
+                    <td>${express.receiverName || '-'}</td>
+                    <td>${express.receiverPhone || '-'}</td>
+                    <td>${express.cabinetNo || '-'}</td>
+                    <td>${express.pickupCode || '-'}</td>
+                    <td>${formatDateTime(express.inboundTime)}</td>
+                    <td>${getStatusBadge(express.status)}</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="viewDetail('${express.expressNo}')">详情</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            showInfo(`找到 ${expressList.length} 条记录`);
+        }
+
+        async function viewDetail(expressNo) {
+            try {
+                const result = await apiRequest(`/express/findByNo/${encodeURIComponent(expressNo)}`);
+                
+                if (result.code === 200) {
+                    showDetailModal(result.data);
+                } else {
+                    showError(result.message || '获取详情失败');
+                }
+            } catch (error) {
+                showError('获取详情失败: ' + error.message);
+            }
+        }
+
+        function showDetailModal(express) {
+            const modal = document.getElementById('detailModal');
+            const content = document.getElementById('modalContent');
+
+            content.innerHTML = `
+                <div class="result-info">
+                    <div class="result-item">
+                        <span class="label">快递单号</span>
+                        <span class="value">${express.expressNo || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">快递公司</span>
+                        <span class="value">${express.expressCompany || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">发件人</span>
+                        <span class="value">${express.senderName || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">发件人电话</span>
+                        <span class="value">${express.senderPhone || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">收件人</span>
+                        <span class="value">${express.receiverName || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">收件人电话</span>
+                        <span class="value">${express.receiverPhone || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">收件人地址</span>
+                        <span class="value">${express.receiverAddress || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">快递类型</span>
+                        <span class="value">${express.packageType || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">重量</span>
+                        <span class="value">${express.weight ? express.weight + ' kg' : '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">柜子编号</span>
+                        <span class="value">${express.cabinetNo || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">取件码</span>
+                        <span class="value">${express.pickupCode || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">状态</span>
+                        <span class="value">${getStatusBadge(express.status)}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">快递员</span>
+                        <span class="value">${express.courierName || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">入库时间</span>
+                        <span class="value">${formatDateTime(express.inboundTime)}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">出库时间</span>
+                        <span class="value">${formatDateTime(express.outboundTime)}</span>
+                    </div>
+                    <div class="result-item" style="grid-column: span 2;">
+                        <span class="label">备注</span>
+                        <span class="value">${express.remarks || '-'}</span>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        function resetSearch() {
+            document.getElementById('searchKeyword').value = '';
+            document.getElementById('resultBody').innerHTML = `
+                <tr>
+                    <td colspan="9">
+                        <div class="empty-state">
+                            <div class="icon">🔍</div>
+                            <div class="text">请输入关键词进行查询</div>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        document.getElementById('detailModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

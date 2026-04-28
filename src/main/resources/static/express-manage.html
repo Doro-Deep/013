@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快递管理 - 校园快递代收管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>校园快递代收管理系统</h1>
+            <p class="subtitle">Campus Express Collection Management System</p>
+        </header>
+
+        <nav>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">🏠</span>
+                    <span>首页</span>
+                </a>
+                <a href="express-inbound.html" class="nav-item">
+                    <span class="nav-icon">📦</span>
+                    <span>快递入库</span>
+                </a>
+                <a href="express-pickup.html" class="nav-item">
+                    <span class="nav-icon">✅</span>
+                    <span>取件验证</span>
+                </a>
+                <a href="express-query.html" class="nav-item">
+                    <span class="nav-icon">🔍</span>
+                    <span>快递查询</span>
+                </a>
+                <a href="express-manage.html" class="nav-item active">
+                    <span class="nav-icon">📋</span>
+                    <span>快递管理</span>
+                </a>
+                <a href="courier-manage.html" class="nav-item">
+                    <span class="nav-icon">🚚</span>
+                    <span>快递员管理</span>
+                </a>
+                <a href="student-manage.html" class="nav-item">
+                    <span class="nav-icon">👨‍🎓</span>
+                    <span>学生管理</span>
+                </a>
+                <a href="overdue.html" class="nav-item">
+                    <span class="nav-icon">⏰</span>
+                    <span>逾期提醒</span>
+                </a>
+            </div>
+        </nav>
+
+        <main>
+            <section>
+                <h2>快递列表</h2>
+                <div class="search-box">
+                    <select class="form-select" id="statusFilter" style="max-width: 150px;">
+                        <option value="">全部状态</option>
+                        <option value="pending">待取件</option>
+                        <option value="picked">已取件</option>
+                    </select>
+                    <input type="text" class="form-input" id="searchKeyword" placeholder="搜索快递单号、收件人...">
+                    <button type="button" class="btn btn-primary" id="searchBtn">搜索</button>
+                    <button type="button" class="btn btn-secondary" id="refreshBtn">刷新</button>
+                </div>
+            </section>
+
+            <section>
+                <div class="table-responsive">
+                    <table class="data-table" id="expressTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>快递单号</th>
+                                <th>快递公司</th>
+                                <th>收件人</th>
+                                <th>收件人电话</th>
+                                <th>取件码</th>
+                                <th>入库时间</th>
+                                <th>出库时间</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expressBody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <div class="modal" id="editModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>编辑快递信息</h3>
+                    <span class="modal-close" onclick="closeEditModal()">&times;</span>
+                </div>
+                <form id="editForm">
+                    <input type="hidden" id="editId">
+                    <div class="form-group">
+                        <label class="form-label">快递单号</label>
+                        <input type="text" class="form-input" id="editExpressNo" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">快递公司</label>
+                        <select class="form-select" id="editExpressCompany">
+                            <option value="">请选择</option>
+                            <option value="顺丰速运">顺丰速运</option>
+                            <option value="中通快递">中通快递</option>
+                            <option value="圆通速递">圆通速递</option>
+                            <option value="申通快递">申通快递</option>
+                            <option value="韵达速递">韵达速递</option>
+                            <option value="百世快递">百世快递</option>
+                            <option value="邮政EMS">邮政EMS</option>
+                            <option value="京东物流">京东物流</option>
+                            <option value="极兔速递">极兔速递</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">收件人</label>
+                        <input type="text" class="form-input" id="editReceiverName">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">收件人电话</label>
+                        <input type="text" class="form-input" id="editReceiverPhone">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">收件人地址</label>
+                        <input type="text" class="form-input" id="editReceiverAddress">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">柜子编号</label>
+                        <input type="text" class="form-input" id="editCabinetNo">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">状态</label>
+                        <select class="form-select" id="editStatus">
+                            <option value="待取件">待取件</option>
+                            <option value="已取件">已取件</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">备注</label>
+                        <textarea class="form-input" id="editRemarks" rows="2"></textarea>
+                    </div>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-primary" onclick="saveEdit()">保存</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeEditModal()">取消</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal" id="detailModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>快递详情</h3>
+                    <span class="modal-close" onclick="closeDetailModal()">&times;</span>
+                </div>
+                <div id="detailContent">
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>校园快递代收管理系统 &copy; 2024 | 适用于课程设计与实训</p>
+        </footer>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script>
+        let currentExpressList = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadExpressList();
+            setupEvents();
+        });
+
+        function setupEvents() {
+            document.getElementById('searchBtn').addEventListener('click', searchExpress);
+            document.getElementById('refreshBtn').addEventListener('click', loadExpressList);
+            document.getElementById('searchKeyword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchExpress();
+                }
+            });
+            document.getElementById('statusFilter').addEventListener('change', filterByStatus);
+        }
+
+        async function loadExpressList() {
+            try {
+                const result = await apiRequest('/express/list');
+                if (result.code === 200) {
+                    currentExpressList = result.data || [];
+                    displayExpressList(currentExpressList);
+                } else {
+                    showError(result.message || '加载失败');
+                }
+            } catch (error) {
+                showError('加载失败: ' + error.message);
+            }
+        }
+
+        function displayExpressList(expressList) {
+            const tbody = document.getElementById('expressBody');
+            
+            if (!expressList || expressList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10">
+                            <div class="empty-state">
+                                <div class="icon">📭</div>
+                                <div class="text">暂无快递数据</div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = expressList.map(express => `
+                <tr>
+                    <td>${express.id || '-'}</td>
+                    <td>${express.expressNo || '-'}</td>
+                    <td>${express.expressCompany || '-'}</td>
+                    <td>${express.receiverName || '-'}</td>
+                    <td>${express.receiverPhone || '-'}</td>
+                    <td>${express.pickupCode || '-'}</td>
+                    <td>${formatDateTime(express.inboundTime)}</td>
+                    <td>${formatDateTime(express.outboundTime)}</td>
+                    <td>${getStatusBadge(express.status)}</td>
+                    <td>
+                        <button class="btn btn-primary" style="padding: 5px 10px; font-size: 12px;" onclick="viewDetail(${express.id})">详情</button>
+                        <button class="btn btn-warning" style="padding: 5px 10px; font-size: 12px;" onclick="editExpress(${express.id})">编辑</button>
+                        <button class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;" onclick="deleteExpress(${express.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function searchExpress() {
+            const keyword = document.getElementById('searchKeyword').value.trim();
+            
+            if (!keyword) {
+                loadExpressList();
+                return;
+            }
+
+            try {
+                const result = await apiRequest(`/express/search?keyword=${encodeURIComponent(keyword)}`);
+                if (result.code === 200) {
+                    currentExpressList = result.data || [];
+                    displayExpressList(currentExpressList);
+                    showInfo(`找到 ${currentExpressList.length} 条记录`);
+                } else {
+                    showError(result.message || '搜索失败');
+                }
+            } catch (error) {
+                showError('搜索失败: ' + error.message);
+            }
+        }
+
+        function filterByStatus() {
+            const status = document.getElementById('statusFilter').value;
+            let filteredList = currentExpressList;
+            
+            if (status === 'pending') {
+                filteredList = currentExpressList.filter(e => e.status === '待取件');
+            } else if (status === 'picked') {
+                filteredList = currentExpressList.filter(e => e.status === '已取件');
+            }
+            
+            displayExpressList(filteredList);
+        }
+
+        async function viewDetail(id) {
+            try {
+                const result = await apiRequest(`/express/find/${id}`);
+                if (result.code === 200) {
+                    showDetailModal(result.data);
+                } else {
+                    showError(result.message || '获取详情失败');
+                }
+            } catch (error) {
+                showError('获取详情失败: ' + error.message);
+            }
+        }
+
+        function showDetailModal(express) {
+            const content = document.getElementById('detailContent');
+            content.innerHTML = `
+                <div class="result-info">
+                    <div class="result-item">
+                        <span class="label">快递单号</span>
+                        <span class="value">${express.expressNo || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">快递公司</span>
+                        <span class="value">${express.expressCompany || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">发件人</span>
+                        <span class="value">${express.senderName || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">发件人电话</span>
+                        <span class="value">${express.senderPhone || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">收件人</span>
+                        <span class="value">${express.receiverName || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">收件人电话</span>
+                        <span class="value">${express.receiverPhone || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">柜子编号</span>
+                        <span class="value">${express.cabinetNo || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">取件码</span>
+                        <span class="value">${express.pickupCode || '-'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">状态</span>
+                        <span class="value">${getStatusBadge(express.status)}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">入库时间</span>
+                        <span class="value">${formatDateTime(express.inboundTime)}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">出库时间</span>
+                        <span class="value">${formatDateTime(express.outboundTime)}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">快递员</span>
+                        <span class="value">${express.courierName || '-'}</span>
+                    </div>
+                </div>
+            `;
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        async function editExpress(id) {
+            try {
+                const result = await apiRequest(`/express/find/${id}`);
+                if (result.code === 200) {
+                    const express = result.data;
+                    document.getElementById('editId').value = express.id;
+                    document.getElementById('editExpressNo').value = express.expressNo || '';
+                    document.getElementById('editExpressCompany').value = express.expressCompany || '';
+                    document.getElementById('editReceiverName').value = express.receiverName || '';
+                    document.getElementById('editReceiverPhone').value = express.receiverPhone || '';
+                    document.getElementById('editReceiverAddress').value = express.receiverAddress || '';
+                    document.getElementById('editCabinetNo').value = express.cabinetNo || '';
+                    document.getElementById('editStatus').value = express.status || '待取件';
+                    document.getElementById('editRemarks').value = express.remarks || '';
+                    document.getElementById('editModal').classList.add('active');
+                } else {
+                    showError(result.message || '获取数据失败');
+                }
+            } catch (error) {
+                showError('获取数据失败: ' + error.message);
+            }
+        }
+
+        async function saveEdit() {
+            const id = document.getElementById('editId').value;
+            const data = {
+                id: parseInt(id),
+                expressNo: document.getElementById('editExpressNo').value,
+                expressCompany: document.getElementById('editExpressCompany').value,
+                receiverName: document.getElementById('editReceiverName').value,
+                receiverPhone: document.getElementById('editReceiverPhone').value,
+                receiverAddress: document.getElementById('editReceiverAddress').value,
+                cabinetNo: document.getElementById('editCabinetNo').value,
+                status: document.getElementById('editStatus').value,
+                remarks: document.getElementById('editRemarks').value
+            };
+
+            try {
+                const result = await apiRequest('/express/update', {
+                    method: 'PUT',
+                    body: JSON.stringify(data)
+                });
+
+                if (result.code === 200) {
+                    showSuccess('更新成功');
+                    closeEditModal();
+                    loadExpressList();
+                } else {
+                    showError(result.message || '更新失败');
+                }
+            } catch (error) {
+                showError('更新失败: ' + error.message);
+            }
+        }
+
+        async function deleteExpress(id) {
+            const confirmed = await confirmAction('确定要删除这条快递记录吗？此操作不可恢复。');
+            if (!confirmed) return;
+
+            try {
+                const result = await apiRequest(`/express/delete/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (result.code === 200) {
+                    showSuccess('删除成功');
+                    loadExpressList();
+                } else {
+                    showError(result.message || '删除失败');
+                }
+            } catch (error) {
+                showError('删除失败: ' + error.message);
+            }
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) closeEditModal();
+        });
+        document.getElementById('detailModal').addEventListener('click', function(e) {
+            if (e.target === this) closeDetailModal();
+        });
+    </script>
+</body>
+</html>
