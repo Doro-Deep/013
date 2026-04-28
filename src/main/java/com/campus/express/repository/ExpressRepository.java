@@ -1,6 +1,8 @@
 package com.campus.express.repository;
 
 import com.campus.express.entity.Express;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,6 +19,8 @@ public interface ExpressRepository extends JpaRepository<Express, Long> {
 
     List<Express> findByStatus(String status);
 
+    Page<Express> findByStatus(String status, Pageable pageable);
+
     List<Express> findByReceiverName(String receiverName);
 
     List<Express> findByReceiverPhone(String receiverPhone);
@@ -28,8 +32,14 @@ public interface ExpressRepository extends JpaRepository<Express, Long> {
     @Query("SELECT e FROM Express e WHERE e.expressNo LIKE %:keyword% OR e.receiverName LIKE %:keyword% OR e.receiverPhone LIKE %:keyword%")
     List<Express> searchByKeyword(@Param("keyword") String keyword);
 
+    @Query("SELECT e FROM Express e WHERE e.expressNo LIKE %:keyword% OR e.receiverName LIKE %:keyword% OR e.receiverPhone LIKE %:keyword%")
+    Page<Express> searchByKeyword(@Param("keyword") String keyword, Pageable pageable);
+
     @Query("SELECT e FROM Express e WHERE e.inboundTime < :time AND e.status = '待取件'")
     List<Express> findOverdueExpress(@Param("time") LocalDateTime time);
+
+    @Query("SELECT e FROM Express e WHERE e.inboundTime < :time AND e.status = '待取件'")
+    Page<Express> findOverdueExpress(@Param("time") LocalDateTime time, Pageable pageable);
 
     @Query("SELECT e FROM Express e WHERE e.inboundTime >= :startTime AND e.inboundTime <= :endTime")
     List<Express> findByInboundTimeBetween(@Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
@@ -38,4 +48,6 @@ public interface ExpressRepository extends JpaRepository<Express, Long> {
     List<Express> findByOutboundTimeBetween(@Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
 
     long countByStatus(String status);
+
+    boolean existsByExpressNo(String expressNo);
 }

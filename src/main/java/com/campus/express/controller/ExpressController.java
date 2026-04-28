@@ -1,12 +1,16 @@
 package com.campus.express.controller;
 
-import com.alibaba.fastjson.JSONObject;
+import com.campus.express.common.PageResult;
+import com.campus.express.common.Result;
+import com.campus.express.dto.ExpressInboundDTO;
+import com.campus.express.dto.ExpressUpdateDTO;
+import com.campus.express.dto.PickupDTO;
 import com.campus.express.entity.Express;
 import com.campus.express.service.ExpressService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -18,245 +22,137 @@ public class ExpressController {
     private ExpressService expressService;
 
     @GetMapping("/list")
-    public Map<String, Object> listExpress() {
-        Map<String, Object> result = new HashMap<>();
-        try {
-            List<Express> list = expressService.findAll();
-            result.put("code", 200);
-            result.put("message", "success");
-            result.put("data", list);
-        } catch (Exception e) {
-            result.put("code", 500);
-            result.put("message", e.getMessage());
-        }
-        return result;
+    public Result<List<Express>> listExpress() {
+        List<Express> list = expressService.findAll();
+        return Result.success(list);
+    }
+
+    @GetMapping("/page")
+    public Result<PageResult<Express>> listExpressWithPage(
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize) {
+        PageResult<Express> page = expressService.findAllWithPage(pageNum, pageSize);
+        return Result.success(page);
     }
 
     @GetMapping("/find/{id}")
-    public Map<String, Object> findExpressById(@PathVariable Long id) {
-        Map<String, Object> result = new HashMap<>();
-        try {
-            Express express = expressService.findById(id);
-            if (express != null) {
-                result.put("code", 200);
-                result.put("message", "success");
-                result.put("data", express);
-            } else {
-                result.put("code", 404);
-                result.put("message", "快递不存在");
-            }
-        } catch (Exception e) {
-            result.put("code", 500);
-            result.put("message", e.getMessage());
+    public Result<Express> findExpressById(@PathVariable Long id) {
+        Express express = expressService.findById(id);
+        if (express != null) {
+            return Result.success(express);
         }
-        return result;
+        return Result.notFound("快递不存在");
     }
 
     @GetMapping("/findByNo/{expressNo}")
-    public Map<String, Object> findByExpressNo(@PathVariable String expressNo) {
-        Map<String, Object> result = new HashMap<>();
-        try {
-            Express express = expressService.findByExpressNo(expressNo);
-            if (express != null) {
-                result.put("code", 200);
-                result.put("message", "success");
-                result.put("data", express);
-            } else {
-                result.put("code", 404);
-                result.put("message", "快递不存在");
-            }
-        } catch (Exception e) {
-            result.put("code", 500);
-            result.put("message", e.getMessage());
+    public Result<Express> findByExpressNo(@PathVariable String expressNo) {
+        Express express = expressService.findByExpressNo(expressNo);
+        if (express != null) {
+            return Result.success(express);
         }
-        return result;
+        return Result.notFound("快递不存在");
     }
 
     @GetMapping("/search")
-    public Map<String, Object> searchExpress(@RequestParam(required = false) String keyword) {
-        Map<String, Object> result = new HashMap<>();
-        try {
-            List<Express> list = expressService.searchByKeyword(keyword);
-            result.put("code", 200);
-            result.put("message", "success");
-            result.put("data", list);
-        } catch (Exception e) {
-            result.put("code", 500);
-            result.put("message", e.getMessage());
-        }
-        return result;
+    public Result<List<Express>> searchExpress(@RequestParam(required = false) String keyword) {
+        List<Express> list = expressService.searchByKeyword(keyword);
+        return Result.success(list);
+    }
+
+    @GetMapping("/search/page")
+    public Result<PageResult<Express>> searchExpressWithPage(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize) {
+        PageResult<Express> page = expressService.searchByKeywordWithPage(keyword, pageNum, pageSize);
+        return Result.success(page);
     }
 
     @PostMapping("/save")
-    public Map<String, Object> saveExpress(@RequestBody Express express) {
-        Map<String, Object> result = new HashMap<>();
-        try {
-            Express savedExpress = expressService.saveExpress(express);
-            result.put("code", 200);
-            result.put("message", "保存成功");
-            result.put("data", savedExpress);
-        } catch (Exception e) {
-            result.put("code", 500);
-            result.put("message", e.getMessage());
-        }
-        return result;
+    public Result<Express> saveExpress(@Validated @RequestBody Express express) {
+        Express savedExpress = expressService.saveExpress(express);
+        return Result.success("保存成功", savedExpress);
     }
 
     @PostMapping("/inbound")
-    public Map<String, Object> inboundExpress(@RequestBody Express express) {
-        Map<String, Object> result = new HashMap<>();
-        try {
-            Express savedExpress = expressService.inboundExpress(express);
-            result.put("code", 200);
-            result.put("message", "入库成功");
-            result.put("data", savedExpress);
-        } catch (Exception e) {
-            result.put("code", 500);
-            result.put("message", e.getMessage());
-        }
-        return result;
+    public Result<Express> inboundExpress(@Validated @RequestBody ExpressInboundDTO dto) {
+        Express savedExpress = expressService.inboundExpress(dto);
+        return Result.success("入库成功", savedExpress);
     }
 
     @PostMapping("/outbound")
-    public Map<String, Object> outboundExpress(@RequestBody JSONObject params) {
-        Map<String, Object> result = new HashMap<>();
-        try {
-            String expressNo = params.getString("expressNo");
-            String pickupCode = params.getString("pickupCode");
-            Express express = expressService.outboundExpress(expressNo, pickupCode);
-            if (express != null) {
-                result.put("code", 200);
-                result.put("message", "取件成功");
-                result.put("data", express);
-            } else {
-                result.put("code", 400);
-                result.put("message", "取件验证失败，请检查快递单号和取件码");
-            }
-        } catch (Exception e) {
-            result.put("code", 500);
-            result.put("message", e.getMessage());
-        }
-        return result;
+    public Result<Express> outboundExpress(@Validated @RequestBody PickupDTO dto) {
+        Express express = expressService.outboundExpress(dto);
+        return Result.success("取件成功", express);
     }
 
     @PostMapping("/verify")
-    public Map<String, Object> verifyPickup(@RequestBody JSONObject params) {
-        Map<String, Object> result = new HashMap<>();
-        try {
-            String expressNo = params.getString("expressNo");
-            String pickupCode = params.getString("pickupCode");
-            Express express = expressService.verifyPickup(expressNo, pickupCode);
-            if (express != null) {
-                result.put("code", 200);
-                result.put("message", "验证成功");
-                result.put("data", express);
-            } else {
-                result.put("code", 400);
-                result.put("message", "验证失败，请检查快递单号和取件码");
-            }
-        } catch (Exception e) {
-            result.put("code", 500);
-            result.put("message", e.getMessage());
-        }
-        return result;
+    public Result<Express> verifyPickup(@Validated @RequestBody PickupDTO dto) {
+        Express express = expressService.verifyPickup(dto);
+        return Result.success("验证成功", express);
     }
 
     @PutMapping("/update")
-    public Map<String, Object> updateExpress(@RequestBody Express express) {
-        Map<String, Object> result = new HashMap<>();
-        try {
-            Express updatedExpress = expressService.updateExpress(express);
-            if (updatedExpress != null) {
-                result.put("code", 200);
-                result.put("message", "更新成功");
-                result.put("data", updatedExpress);
-            } else {
-                result.put("code", 404);
-                result.put("message", "快递不存在");
-            }
-        } catch (Exception e) {
-            result.put("code", 500);
-            result.put("message", e.getMessage());
-        }
-        return result;
+    public Result<Express> updateExpress(@Validated @RequestBody ExpressUpdateDTO dto) {
+        Express updatedExpress = expressService.updateExpress(dto);
+        return Result.success("更新成功", updatedExpress);
     }
 
     @DeleteMapping("/delete/{id}")
-    public Map<String, Object> deleteExpress(@PathVariable Long id) {
-        Map<String, Object> result = new HashMap<>();
-        try {
-            boolean success = expressService.deleteExpress(id);
-            if (success) {
-                result.put("code", 200);
-                result.put("message", "删除成功");
-            } else {
-                result.put("code", 404);
-                result.put("message", "快递不存在");
-            }
-        } catch (Exception e) {
-            result.put("code", 500);
-            result.put("message", e.getMessage());
+    public Result<Void> deleteExpress(@PathVariable Long id) {
+        boolean success = expressService.deleteExpress(id);
+        if (success) {
+            return Result.success();
         }
-        return result;
+        return Result.notFound("快递不存在");
     }
 
     @GetMapping("/overdue")
-    public Map<String, Object> getOverdueExpress(@RequestParam(defaultValue = "48") int hours) {
-        Map<String, Object> result = new HashMap<>();
-        try {
-            List<Express> list = expressService.getOverdueExpress(hours);
-            result.put("code", 200);
-            result.put("message", "success");
-            result.put("data", list);
-        } catch (Exception e) {
-            result.put("code", 500);
-            result.put("message", e.getMessage());
-        }
-        return result;
+    public Result<List<Express>> getOverdueExpress(@RequestParam(defaultValue = "48") int hours) {
+        List<Express> list = expressService.getOverdueExpress(hours);
+        return Result.success(list);
+    }
+
+    @GetMapping("/overdue/page")
+    public Result<PageResult<Express>> getOverdueExpressWithPage(
+            @RequestParam(defaultValue = "48") int hours,
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize) {
+        PageResult<Express> page = expressService.getOverdueExpressWithPage(hours, pageNum, pageSize);
+        return Result.success(page);
     }
 
     @GetMapping("/statistics")
-    public Map<String, Object> getStatistics() {
-        Map<String, Object> result = new HashMap<>();
-        try {
-            Map<String, Object> stats = expressService.getStatistics();
-            result.put("code", 200);
-            result.put("message", "success");
-            result.put("data", stats);
-        } catch (Exception e) {
-            result.put("code", 500);
-            result.put("message", e.getMessage());
-        }
-        return result;
+    public Result<Map<String, Object>> getStatistics() {
+        Map<String, Object> stats = expressService.getStatistics();
+        return Result.success(stats);
     }
 
     @GetMapping("/pending")
-    public Map<String, Object> getPendingExpress() {
-        Map<String, Object> result = new HashMap<>();
-        try {
-            List<Express> list = expressService.findByStatus("待取件");
-            result.put("code", 200);
-            result.put("message", "success");
-            result.put("data", list);
-        } catch (Exception e) {
-            result.put("code", 500);
-            result.put("message", e.getMessage());
-        }
-        return result;
+    public Result<List<Express>> getPendingExpress() {
+        List<Express> list = expressService.findByStatus("待取件");
+        return Result.success(list);
+    }
+
+    @GetMapping("/pending/page")
+    public Result<PageResult<Express>> getPendingExpressWithPage(
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize) {
+        PageResult<Express> page = expressService.findByStatusWithPage("待取件", pageNum, pageSize);
+        return Result.success(page);
     }
 
     @GetMapping("/picked")
-    public Map<String, Object> getPickedExpress() {
-        Map<String, Object> result = new HashMap<>();
-        try {
-            List<Express> list = expressService.findByStatus("已取件");
-            result.put("code", 200);
-            result.put("message", "success");
-            result.put("data", list);
-        } catch (Exception e) {
-            result.put("code", 500);
-            result.put("message", e.getMessage());
-        }
-        return result;
+    public Result<List<Express>> getPickedExpress() {
+        List<Express> list = expressService.findByStatus("已取件");
+        return Result.success(list);
+    }
+
+    @GetMapping("/picked/page")
+    public Result<PageResult<Express>> getPickedExpressWithPage(
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize) {
+        PageResult<Express> page = expressService.findByStatusWithPage("已取件", pageNum, pageSize);
+        return Result.success(page);
     }
 }
